@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destinations — CeylonTrails</title>
+<meta name="description" content="Browse Sri Lanka's top destinations: ancient cities, hill country, wildlife parks and coastal towns.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="destinations">
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="../index.html" class="logo">Ceylon<span>Trails</span></a>
+    <nav class="nav-links">
+      <a href="../index.html" data-page="home">Home</a>
+      <a href="destinations.html" data-page="destinations">Destinations</a>
+      <a href="tours.html" data-page="tours">Tours</a>
+      <a href="about.html" data-page="about">About</a>
+      <a href="contact.html" data-page="contact">Contact</a>
+    </nav>
+    <button class="nav-toggle">Menu</button>
+  </div>
+</header>
+
+<section class="tight bg-ink">
+  <div class="wrap">
+    <span class="eyebrow">Nine regions, one island</span>
+    <h1 style="color:#fff; font-size:clamp(2.2rem,4vw,3.4rem);">Destinations</h1>
+    <p style="color:rgba(255,255,255,0.7); max-width:520px;">Search by name or filter by region to find where your trip should start.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="form-field" style="max-width:420px; margin-bottom: 28px;">
+      <label for="search">Search destinations</label>
+      <input type="text" id="search" placeholder="Try 'temple', 'beach', 'safari'…">
+    </div>
+    <div class="tag-row" id="region-filters">
+      <span class="tag-pill active" data-region="">All regions</span>
+    </div>
+    <div id="destination-list" class="card-grid">
+      <div class="loading-state">Loading destinations…</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/footer.js"></script>
+<script>
+let activeRegion = "";
+let searchTimer = null;
+
+function destinationCardHtml(d) {
+  return `
+  <article class="dest-card">
+    <a href="destination.html?id=${encodeURIComponent(d.id)}" class="img-wrap">
+      <span class="region-tag">${escapeHtml(d.region)}</span>
+      <img src="${d.image}" alt="${escapeHtml(d.name)}" loading="lazy">
+    </a>
+    <div class="body">
+      <h3><a href="destination.html?id=${encodeURIComponent(d.id)}">${escapeHtml(d.name)}</a></h3>
+      <p class="tagline">${escapeHtml(d.tagline)}</p>
+      <p class="desc">${escapeHtml(d.shortDescription)}</p>
+      <div class="card-footer">
+        <span>${d.suggestedDurationDays} day${d.suggestedDurationDays > 1 ? "s" : ""} suggested</span>
+        <a href="destination.html?id=${encodeURIComponent(d.id)}">Explore →</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+async function loadRegions() {
+  const container = document.getElementById("region-filters");
+  try {
+    const { regions } = await Api.getRegions();
+    regions.forEach((region) => {
+      const pill = document.createElement("span");
+      pill.className = "tag-pill";
+      pill.dataset.region = region;
+      pill.textContent = region;
+      pill.addEventListener("click", () => {
+        activeRegion = region;
+        document.querySelectorAll(".tag-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        loadDestinations();
+      });
+      container.appendChild(pill);
+    });
+    container.firstElementChild.addEventListener("click", () => {
+      activeRegion = "";
+      document.querySelectorAll(".tag-pill").forEach((p) => p.classList.remove("active"));
+      container.firstElementChild.classList.add("active");
+      loadDestinations();
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function loadDestinations() {
+  const container = document.getElementById("destination-list");
+  container.innerHTML = `<div class="loading-state">Loading destinations…</div>`;
+  const search = document.getElementById("search").value.trim();
+  try {
+    const params = {};
+    if (activeRegion) params.region = activeRegion;
+    if (search) params.search = search;
+    const { results } = await Api.getDestinations(params);
+    if (!results.length) {
+      container.innerHTML = `<div class="empty-state">No destinations match that search. Try a different term.</div>`;
+      return;
+    }
+    container.innerHTML = results.map(destinationCardHtml).join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Couldn't load destinations: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+document.getElementById("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadDestinations, 300);
+});
+
+loadRegions();
+loadDestinations();
+</script>
+</body>
+</html>

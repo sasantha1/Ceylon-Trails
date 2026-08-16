@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visit Sri Lanka — Plan Your Island Journey</title>
+<meta name="description" content="Discover Sri Lanka: ancient cities, tea-country hikes, wildlife safaris and palm-lined coasts. Plan your trip with curated destinations and tours.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="logo">Ceylon<span>Trails</span></a>
+    <nav class="nav-links">
+      <a href="index.html" data-page="home">Home</a>
+      <a href="pages/destinations.html" data-page="destinations">Destinations</a>
+      <a href="pages/tours.html" data-page="tours">Tours</a>
+      <a href="pages/about.html" data-page="about">About</a>
+      <a href="pages/contact.html" data-page="contact">Contact</a>
+    </nav>
+    <button class="nav-toggle">Menu</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Pearl of the Indian Ocean</span>
+    <h1>Sri Lanka, one island,<br>every landscape.</h1>
+    <p class="hero-sub">Ancient rock fortresses at dawn, tea terraces in the clouds, leopards at dusk, and beaches that end in nothing but ocean. Plan a trip built around how you actually want to travel.</p>
+    <div class="hero-cta">
+      <a href="pages/destinations.html" class="btn btn-primary">Explore Destinations</a>
+      <a href="pages/tours.html" class="btn btn-outline">Browse Tours</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>8</strong><span>UNESCO Sites</span></div>
+      <div><strong>26</strong><span>National Parks</span></div>
+      <div><strong>1,340km</strong><span>Coastline</span></div>
+      <div><strong>2</strong><span>Monsoon Seasons</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="destinations">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow on-light">Where to go</span>
+        <h2>Featured destinations</h2>
+      </div>
+      <p>From cave temples carved into cliffs to whale-watching bays, each region rewards a different kind of traveler.</p>
+    </div>
+    <div id="featured-destinations" class="card-grid">
+      <div class="loading-state">Loading destinations…</div>
+    </div>
+    <div style="text-align:center; margin-top:44px;">
+      <a href="pages/destinations.html" class="btn btn-dark">See all destinations</a>
+    </div>
+  </div>
+</section>
+
+<section class="bg-teal">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Plan around the weather</span>
+        <h2 style="color:#fff;">The monsoon compass</h2>
+      </div>
+      <p style="color:rgba(255,255,255,0.75);">Sri Lanka has two monsoons hitting opposite coasts at different times of year — so somewhere on the island is always in season. Find your window below.</p>
+    </div>
+    <div class="compass" id="monsoon-compass">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<section id="tours" class="bg-cream">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow on-light">Ready-made routes</span>
+        <h2>Popular tours</h2>
+      </div>
+      <p>Multi-day itineraries built around the destinations above — or use them as a starting point for your own route.</p>
+    </div>
+    <div id="featured-tours">
+      <div class="loading-state">Loading tours…</div>
+    </div>
+    <div style="text-align:center; margin-top:24px;">
+      <a href="pages/tours.html" class="btn btn-dark">View all tours</a>
+    </div>
+  </div>
+</section>
+
+<section class="bg-ink" style="text-align:center;">
+  <div class="wrap">
+    <span class="eyebrow">Start planning</span>
+    <h2 style="color:#fff; max-width:640px; margin-inline:auto;">Tell us what you're after, we'll help build the trip.</h2>
+    <p style="color:rgba(255,255,255,0.7); max-width:520px; margin:16px auto 32px;">Whether it's two weeks of temples and tea, or ten days flat on a beach, our local planners can tailor any itinerary here.</p>
+    <a href="pages/contact.html" class="btn btn-primary">Get in touch</a>
+  </div>
+</section>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/footer.js"></script>
+<script>
+async function loadFeaturedDestinations() {
+  const container = document.getElementById("featured-destinations");
+  try {
+    const { results } = await Api.getDestinations();
+    const featured = results.slice(0, 6);
+    container.innerHTML = featured.map(destinationCardHtml).join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Couldn't load destinations: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function destinationCardHtml(d) {
+  return `
+  <article class="dest-card">
+    <a href="pages/destination.html?id=${encodeURIComponent(d.id)}" class="img-wrap">
+      <span class="region-tag">${escapeHtml(d.region)}</span>
+      <img src="${d.image}" alt="${escapeHtml(d.name)}" loading="lazy">
+    </a>
+    <div class="body">
+      <h3><a href="pages/destination.html?id=${encodeURIComponent(d.id)}">${escapeHtml(d.name)}</a></h3>
+      <p class="tagline">${escapeHtml(d.tagline)}</p>
+      <p class="desc">${escapeHtml(d.shortDescription)}</p>
+      <div class="card-footer">
+        <span>${d.suggestedDurationDays} day${d.suggestedDurationDays > 1 ? "s" : ""} suggested</span>
+        <a href="pages/destination.html?id=${encodeURIComponent(d.id)}">Explore →</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+async function loadFeaturedTours() {
+  const container = document.getElementById("featured-tours");
+  try {
+    const { results } = await Api.getTours();
+    container.innerHTML = results.slice(0, 4).map(tourRowHtml).join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Couldn't load tours: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function tourRowHtml(t) {
+  return `
+  <a href="pages/tour.html?id=${encodeURIComponent(t.id)}" class="tour-row" style="text-decoration:none;">
+    <div class="days">${String(t.durationDays).padStart(2, "0")}<span>Days</span></div>
+    <div>
+      <h3 style="margin-bottom:4px;">${escapeHtml(t.title)}</h3>
+      <p style="margin:0; color:var(--ink-60); font-size:0.92rem;">${escapeHtml(t.summary)}</p>
+      <div class="meta">${escapeHtml(t.difficulty)} · ${t.destinations.length} stops</div>
+    </div>
+    <div class="price">$${t.priceUSD}<span>per person</span></div>
+  </a>`;
+}
+
+const MONSOON_DATA = [
+  { zone: "Cultural Triangle & Dry Zone", pattern: [2,2,2,2,1,1,0,0,0,0,1,2] },
+  { zone: "Hill Country", pattern: [2,2,2,1,1,1,2,2,0,0,0,1] },
+  { zone: "South & West Coast", pattern: [2,2,2,2,1,0,0,0,1,1,1,2] },
+  { zone: "East Coast", pattern: [0,0,1,1,2,2,2,2,2,1,0,0] },
+];
+const MONTH_LABELS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+
+function renderCompass() {
+  const el = document.getElementById("monsoon-compass");
+  const head = `<div class="compass-row head"><div>Region</div>${MONTH_LABELS.map(m=>`<div>${m}</div>`).join("")}</div>`;
+  const rows = MONSOON_DATA.map(row => {
+    const cells = row.pattern.map(level => {
+      const cls = level === 2 ? "best" : level === 1 ? "ok" : "wet";
+      return `<div class="compass-cell ${cls}"></div>`;
+    }).join("");
+    return `<div class="compass-row"><div class="compass-label"><strong>${row.zone}</strong></div>${cells}</div>`;
+  }).join("");
+  el.innerHTML = head + rows;
+  el.insertAdjacentHTML("afterend", `
+    <div class="compass-legend">
+      <span><i class="legend-dot" style="background:var(--gold);"></i> Best conditions</span>
+      <span><i class="legend-dot" style="background:rgba(224,167,46,0.25);"></i> Shoulder season</span>
+      <span><i class="legend-dot" style="background:rgba(20,43,61,0.08); border:1px solid rgba(255,255,255,0.3);"></i> Monsoon rains likely</span>
+    </div>
+  `);
+}
+
+loadFeaturedDestinations();
+loadFeaturedTours();
+renderCompass();
+</script>
+</body>
+</html>

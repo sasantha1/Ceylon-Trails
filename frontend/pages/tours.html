@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tours — CeylonTrails</title>
+<meta name="description" content="Multi-day Sri Lanka tour itineraries covering the cultural triangle, hill country, wildlife safaris and coastal escapes.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="tours">
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="../index.html" class="logo">Ceylon<span>Trails</span></a>
+    <nav class="nav-links">
+      <a href="../index.html" data-page="home">Home</a>
+      <a href="destinations.html" data-page="destinations">Destinations</a>
+      <a href="tours.html" data-page="tours">Tours</a>
+      <a href="about.html" data-page="about">About</a>
+      <a href="contact.html" data-page="contact">Contact</a>
+    </nav>
+    <button class="nav-toggle">Menu</button>
+  </div>
+</header>
+
+<section class="tight bg-ink">
+  <div class="wrap">
+    <span class="eyebrow">Ready-made routes</span>
+    <h1 style="color:#fff; font-size:clamp(2.2rem,4vw,3.4rem);">Tours</h1>
+    <p style="color:rgba(255,255,255,0.7); max-width:520px;">Complete itineraries stitched together from the destinations you'd actually want to see — or a starting point to customize.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="tag-row" id="difficulty-filters">
+      <span class="tag-pill active" data-difficulty="">All difficulties</span>
+      <span class="tag-pill" data-difficulty="Easy">Easy</span>
+      <span class="tag-pill" data-difficulty="Moderate">Moderate</span>
+    </div>
+    <div id="tour-list">
+      <div class="loading-state">Loading tours…</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/footer.js"></script>
+<script>
+let activeDifficulty = "";
+
+function tourRowHtml(t) {
+  return `
+  <a href="tour.html?id=${encodeURIComponent(t.id)}" class="tour-row" style="text-decoration:none;">
+    <div class="days">${String(t.durationDays).padStart(2, "0")}<span>Days</span></div>
+    <div>
+      <h3 style="margin-bottom:4px;">${escapeHtml(t.title)}</h3>
+      <p style="margin:0; color:var(--ink-60); font-size:0.92rem;">${escapeHtml(t.summary)}</p>
+      <div class="meta">${escapeHtml(t.difficulty)} · ${t.destinations.length} stop${t.destinations.length > 1 ? "s" : ""}</div>
+    </div>
+    <div class="price">$${t.priceUSD}<span>per person</span></div>
+  </a>`;
+}
+
+async function loadTours() {
+  const container = document.getElementById("tour-list");
+  container.innerHTML = `<div class="loading-state">Loading tours…</div>`;
+  try {
+    const params = {};
+    if (activeDifficulty) params.difficulty = activeDifficulty;
+    const { results } = await Api.getTours(params);
+    if (!results.length) {
+      container.innerHTML = `<div class="empty-state">No tours match that filter.</div>`;
+      return;
+    }
+    container.innerHTML = results.map(tourRowHtml).join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Couldn't load tours: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+document.querySelectorAll("#difficulty-filters .tag-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    activeDifficulty = pill.dataset.difficulty;
+    document.querySelectorAll("#difficulty-filters .tag-pill").forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
+    loadTours();
+  });
+});
+
+loadTours();
+</script>
+</body>
+</html>

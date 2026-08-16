@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Tour — CeylonTrails</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="tours">
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="../index.html" class="logo">Ceylon<span>Trails</span></a>
+    <nav class="nav-links">
+      <a href="../index.html" data-page="home">Home</a>
+      <a href="destinations.html" data-page="destinations">Destinations</a>
+      <a href="tours.html" data-page="tours">Tours</a>
+      <a href="about.html" data-page="about">About</a>
+      <a href="contact.html" data-page="contact">Contact</a>
+    </nav>
+    <button class="nav-toggle">Menu</button>
+  </div>
+</header>
+
+<div id="content">
+  <div class="loading-state" style="padding:120px 0;">Loading tour…</div>
+</div>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/footer.js"></script>
+<script>
+async function loadTour() {
+  const id = new URLSearchParams(window.location.search).get("id");
+  const content = document.getElementById("content");
+
+  if (!id) {
+    content.innerHTML = `<div class="empty-state" style="padding:120px 0;">No tour specified. <a href="tours.html" style="color:var(--teal); text-decoration:underline;">Browse all tours</a>.</div>`;
+    return;
+  }
+
+  try {
+    const t = await Api.getTour(id);
+    document.getElementById("page-title").textContent = `${t.title} — CeylonTrails`;
+    const heroImg = t.destinationDetails[0] ? t.destinationDetails[0].image : "";
+
+    content.innerHTML = `
+      <section class="detail-hero" style="background-image: url('${heroImg}');">
+        <div class="wrap">
+          <span class="eyebrow">${t.durationDays}-day itinerary · ${escapeHtml(t.difficulty)}</span>
+          <h1 style="color:#fff;">${escapeHtml(t.title)}</h1>
+          <p style="color:rgba(255,255,255,0.85); max-width:560px;">${escapeHtml(t.summary)}</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="info-strip">
+            <div><span>Duration</span>${t.durationDays} days</div>
+            <div><span>Price</span>$${t.priceUSD} per person</div>
+            <div><span>Difficulty</span>${escapeHtml(t.difficulty)}</div>
+            <div><span>Stops</span>${t.destinations.length}</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:56px;" id="tour-columns">
+            <div>
+              <h2>Day-by-day itinerary</h2>
+              <ol style="padding:0; list-style:none; margin:0;">
+                ${t.itinerary.map((line, i) => `
+                  <li style="display:flex; gap:18px; padding:16px 0; border-bottom:1px solid var(--line);">
+                    <span style="font-family:var(--font-mono); color:var(--gold); font-weight:600;">${String(i + 1).padStart(2, "0")}</span>
+                    <span>${escapeHtml(line)}</span>
+                  </li>`).join("")}
+              </ol>
+            </div>
+            <div>
+              <h3>Stops on this route</h3>
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                ${t.destinationDetails.map((d) => `
+                  <a href="destination.html?id=${encodeURIComponent(d.id)}" style="display:flex; gap:14px; align-items:center; background:var(--cream); border:1px solid var(--line); border-radius:var(--radius); padding:10px; text-decoration:none;">
+                    <img src="${d.image}" alt="${escapeHtml(d.name)}" style="width:64px; height:64px; object-fit:cover; border-radius:4px;">
+                    <div>
+                      <strong style="display:block; font-family:var(--font-display); font-size:1rem;">${escapeHtml(d.name)}</strong>
+                      <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-60);">${escapeHtml(d.region)}</span>
+                    </div>
+                  </a>`).join("")}
+              </div>
+              <a href="contact.html?tour=${encodeURIComponent(t.title)}" class="btn btn-primary" style="margin-top:28px; width:100%; justify-content:center;">Enquire about this tour</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const cols = document.getElementById("tour-columns");
+    if (window.innerWidth < 860) cols.style.gridTemplateColumns = "1fr";
+  } catch (err) {
+    content.innerHTML = `<div class="empty-state" style="padding:120px 0;">Couldn't load this tour: ${escapeHtml(err.message)}. <a href="tours.html" style="color:var(--teal); text-decoration:underline;">Back to tours</a>.</div>`;
+  }
+}
+
+loadTour();
+</script>
+</body>
+</html>

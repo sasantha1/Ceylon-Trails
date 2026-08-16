@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — CeylonTrails</title>
+<meta name="description" content="Get in touch to plan a custom Sri Lanka itinerary.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="contact">
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="../index.html" class="logo">Ceylon<span>Trails</span></a>
+    <nav class="nav-links">
+      <a href="../index.html" data-page="home">Home</a>
+      <a href="destinations.html" data-page="destinations">Destinations</a>
+      <a href="tours.html" data-page="tours">Tours</a>
+      <a href="about.html" data-page="about">About</a>
+      <a href="contact.html" data-page="contact">Contact</a>
+    </nav>
+    <button class="nav-toggle">Menu</button>
+  </div>
+</header>
+
+<section class="tight bg-ink">
+  <div class="wrap">
+    <span class="eyebrow">Let's plan your trip</span>
+    <h1 style="color:#fff; font-size:clamp(2.2rem,4vw,3.4rem);">Contact us</h1>
+    <p style="color:rgba(255,255,255,0.7); max-width:520px;">Tell us your travel dates and what you're after — we usually reply within a day.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap" style="display:grid; grid-template-columns:1fr 0.8fr; gap:64px;" id="contact-columns">
+    <form id="contact-form">
+      <div class="form-field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" required>
+      </div>
+      <div class="form-field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-field">
+        <label for="tourInterest">Tour of interest (optional)</label>
+        <select id="tourInterest" name="tourInterest">
+          <option value="">Not sure yet</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" required placeholder="Travel dates, group size, what you'd like to see…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submit-btn">Send message</button>
+      <div class="form-status" id="form-status"></div>
+    </form>
+
+    <div>
+      <div class="dest-card" style="padding:28px;">
+        <h3>Office</h3>
+        <p style="color:var(--ink-60);">Colombo, Sri Lanka<br>Replies Mon–Sat, 9am–6pm (GMT+5:30)</p>
+        <h3 style="margin-top:24px;">Response time</h3>
+        <p style="color:var(--ink-60);">Within 24 hours for itinerary requests.</p>
+        <h3 style="margin-top:24px;">Prefer email?</h3>
+        <p style="color:var(--ink-60); margin-bottom:0;">hello@ceylontrails.example</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/footer.js"></script>
+<script>
+async function populateTourOptions() {
+  const select = document.getElementById("tourInterest");
+  try {
+    const { results } = await Api.getTours();
+    results.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.title;
+      opt.textContent = t.title;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    console.error(err);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const preselect = params.get("tour") || params.get("destination");
+  if (preselect) {
+    const messageBox = document.getElementById("message");
+    messageBox.value = `I'm interested in ${preselect}. `;
+    if (params.get("tour")) {
+      [...select.options].forEach((o) => {
+        if (o.value === params.get("tour")) select.value = o.value;
+      });
+    }
+  }
+}
+
+document.getElementById("contact-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = document.getElementById("submit-btn");
+  const status = document.getElementById("form-status");
+  status.textContent = "";
+  status.className = "form-status";
+
+  const payload = {
+    name: form.name.value.trim(),
+    email: form.email.value.trim(),
+    message: form.message.value.trim(),
+    tourInterest: form.tourInterest.value || null,
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending…";
+
+  try {
+    const result = await Api.sendContact(payload);
+    status.textContent = result.message || "Message sent!";
+    status.classList.add("success");
+    form.reset();
+  } catch (err) {
+    status.textContent = err.message;
+    status.classList.add("error");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Send message";
+  }
+});
+
+if (window.innerWidth < 860) {
+  document.getElementById("contact-columns").style.gridTemplateColumns = "1fr";
+}
+
+populateTourOptions();
+</script>
+</body>
+</html>

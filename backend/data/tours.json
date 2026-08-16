@@ -1,0 +1,80 @@
+[
+  {
+    "id": "cultural-triangle",
+    "title": "Cultural Triangle Explorer",
+    "durationDays": 5,
+    "priceUSD": 620,
+    "difficulty": "Easy",
+    "destinations": ["sigiriya", "anuradhapura", "kandy"],
+    "summary": "Ancient capitals, cave temples and the sacred Tooth Relic across Sri Lanka's dry-zone heartland.",
+    "itinerary": [
+      "Day 1: Arrive Colombo, transfer to Sigiriya",
+      "Day 2: Climb Sigiriya Rock, explore Dambulla Cave Temple",
+      "Day 3: Ancient city of Anuradhapura",
+      "Day 4: Travel to Kandy, visit the Temple of the Tooth Relic",
+      "Day 5: Royal Botanical Gardens, departure"
+    ]
+  },
+  {
+    "id": "hill-country-tea-trail",
+    "title": "Hill Country Tea Trail",
+    "durationDays": 4,
+    "priceUSD": 540,
+    "difficulty": "Moderate",
+    "destinations": ["kandy", "nuwara-eliya", "ella"],
+    "summary": "Ride the rails through tea country, hike to viewpoints and sample Ceylon tea straight from the estate.",
+    "itinerary": [
+      "Day 1: Kandy city tour and lake walk",
+      "Day 2: Scenic train to Nuwara Eliya, tea factory visit",
+      "Day 3: Horton Plains & World's End, onward to Ella",
+      "Day 4: Nine Arch Bridge, Little Adam's Peak hike"
+    ]
+  },
+  {
+    "id": "southern-coast-escape",
+    "title": "Southern Coast Beach Escape",
+    "durationDays": 4,
+    "priceUSD": 480,
+    "difficulty": "Easy",
+    "destinations": ["bentota", "galle", "mirissa"],
+    "summary": "Rivers, colonial forts and whale watching along the palm-fringed south and west coasts.",
+    "itinerary": [
+      "Day 1: Bentota river safari and turtle hatchery",
+      "Day 2: Transfer to Galle, explore the Dutch Fort at sunset",
+      "Day 3: Mirissa beach day, sunset at Coconut Tree Hill",
+      "Day 4: Morning whale watching cruise, departure"
+    ]
+  },
+  {
+    "id": "wildlife-safari-adventure",
+    "title": "Wildlife Safari Adventure",
+    "durationDays": 3,
+    "priceUSD": 510,
+    "difficulty": "Easy",
+    "destinations": ["yala"],
+    "summary": "Two full days of jeep safaris chasing leopards, elephants and Sri Lanka's rich birdlife.",
+    "itinerary": [
+      "Day 1: Arrive Yala, evening safari",
+      "Day 2: Dawn and dusk safaris inside Yala National Park",
+      "Day 3: Final morning safari, departure"
+    ]
+  },
+  {
+    "id": "full-island-explorer",
+    "title": "Full Island Explorer",
+    "durationDays": 10,
+    "priceUSD": 1350,
+    "difficulty": "Moderate",
+    "destinations": ["sigiriya", "kandy", "ella", "yala", "mirissa", "galle"],
+    "summary": "The complete Sri Lanka journey: ancient cities, misty tea country, wildlife safari and southern beaches.",
+    "itinerary": [
+      "Day 1-2: Sigiriya Rock and Dambulla",
+      "Day 3-4: Kandy and the hill country train to Ella",
+      "Day 5: Hiking around Ella",
+      "Day 6-7: Yala safari",
+      "Day 8: Mirissa beach and whale watching",
+      "Day 9: Galle Fort",
+      "Day 10: Departure from Colombo"
+    ]
+  }
+]
