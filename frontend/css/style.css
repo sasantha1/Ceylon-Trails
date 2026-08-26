@@ -67,7 +67,7 @@ p { margin: 0 0 1em; }
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(black);
   display: inline-block;
   margin-bottom: 0.9em;
 }
